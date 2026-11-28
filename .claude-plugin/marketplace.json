@@ -1,12 +1,12 @@
 {
-  "name": "minimalism-workflow",
+  "name": "kojima-toolkit",
   "description": "Minimal git workflow commands for committing, PRs, release notes, and tagging",
   "owner": {
     "name": "kodingwarrior"
   },
   "plugins": [
     {
-      "name": "minimalism-workflow",
+      "name": "shipit",
       "source": "./",
       "description": "Minimal git workflow commands for committing, PRs, release notes, and tagging",
       "version": "0.1.0"

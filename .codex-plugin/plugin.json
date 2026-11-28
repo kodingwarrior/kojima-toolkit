@@ -1,12 +1,12 @@
 {
-  "name": "minimalism-workflow",
+  "name": "shipit",
   "version": "0.1.0",
   "description": "Minimal git workflow commands for committing, PRs, release notes, and tagging",
   "author": {
     "name": "kodingwarrior",
     "url": "https://github.com/kodingwarrior"
   },
-  "repository": "https://github.com/kodingwarrior/minimalism-workflow",
+  "repository": "https://github.com/kodingwarrior/kojima-toolkit",
   "license": "MIT",
   "keywords": [
     "git",
@@ -17,7 +17,7 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Minimalism Workflow",
+    "displayName": "Shipit",
     "shortDescription": "Minimal git workflow commands for committing, PRs, release notes, and tagging",
     "longDescription": "A lightweight plugin providing streamlined git workflow automation: auto-generated commit messages, GitHub PR creation, release note generation from git history, release tagging, and GitHub issue filing.",
     "developerName": "kodingwarrior",

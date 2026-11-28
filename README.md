@@ -1,6 +1,18 @@
-# minimalism-workflow
+# kojima-toolkit
+
+A plugin marketplace for AI coding agents. It ships one plugin, `shipit`.
+
+## shipit
 
 Minimal git workflow skills for AI coding agents: commit messages from staged changes, GitHub pull requests and issues, release notes and tags, and saved plans. One plugin for Pi, Claude Code, Codex and Cursor.
+
+```sh
+/plugin marketplace add kodingwarrior/kojima-toolkit   # Claude Code
+/plugin install shipit@kojima-toolkit
+
+codex plugin marketplace add kodingwarrior/kojima-toolkit   # Codex
+codex plugin add shipit@kojima-toolkit
+```
 
 | Skill | What it does |
 |---|---|

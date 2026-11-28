@@ -1,8 +1,8 @@
 {
-  "name": "minimalism-workflow",
+  "name": "kojima-toolkit",
   "plugins": [
     {
-      "name": "minimalism-workflow",
+      "name": "shipit",
       "source": {
         "source": "local",
         "path": "./"
