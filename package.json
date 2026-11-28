@@ -20,6 +20,7 @@
     "plugin.json",
     ".claude-plugin",
     ".codex-plugin",
+    ".agents",
     "skills",
     "agents",
     "README.md",
