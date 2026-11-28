@@ -25,20 +25,21 @@ Create a commit with auto-generated message from staged changes.
      - **First line**: Short summary (50 chars max) in imperative mood (e.g., "Add feature", "Fix bug", "Update config")
      - **Body** (if needed): 2-3 sentence explanation of why the change was made
 
-4. Create the commit using:
+4. Write the message to a temporary file with your file-writing tool, wait for that write to finish, then commit with `git commit -F <file>`. Do not pass the message inline as `-m "$(cat <<'EOF' ... EOF)"`: macOS's default bash 3.2 fails to parse that when the message contains an apostrophe.
 ```bash
-git commit -m "$(cat <<'EOF'
+git commit -F /tmp/commit-msg.txt
+```
+Message file:
+```text
 <short summary>
 
 <optional 2-3 sentence explanation>
 
 Co-authored-by: <agenting tool name> <noreply@<vendor domain>>
 Assisted-By: <agenting tool name>(<model name>)
-EOF
-)"
 ```
 
-- The `Co-authored-by` trailer is a git standard recognized by GitHub. Use the agent's name and vendor no-reply email (e.g., `Co-authored-by: Claude Code <noreply@anthropic.com>`).
+- The `Co-authored-by` trailer is a git standard recognized by GitHub. Use the agent's name and vendor no-reply email (e.g., `Co-authored-by: Claude Code <noreply@anthropic.com>`). If the tool has no vendor no-reply address (e.g. Pi), use the model vendor's (e.g. `Co-authored-by: Claude <noreply@anthropic.com>`).
 - The `Assisted-By` trailer credits the AI agent and model. Use the actual tool name and model you are running as (e.g., `Assisted-By: Claude Code(claude-opus-4-6)`).
 
 5. Show the commit result with `git log -1 --oneline`
