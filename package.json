@@ -19,6 +19,7 @@
   "files": [
     "plugin.json",
     ".claude-plugin",
+    ".cursor-plugin",
     ".codex-plugin",
     ".agents",
     "skills",

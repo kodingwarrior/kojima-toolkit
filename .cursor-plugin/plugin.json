@@ -1,0 +1,19 @@
+{
+  "name": "shipit",
+  "displayName": "Shipit",
+  "version": "0.1.0",
+  "description": "Minimal git workflow commands for committing, PRs, release notes, and tagging",
+  "author": {
+    "name": "kodingwarrior",
+    "url": "https://github.com/kodingwarrior"
+  },
+  "repository": "https://github.com/kodingwarrior/kojima-toolkit",
+  "license": "MIT",
+  "keywords": [
+    "git",
+    "workflow",
+    "commit",
+    "pull-request",
+    "release"
+  ]
+}
