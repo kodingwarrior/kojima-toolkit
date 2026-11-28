@@ -1,0 +1,30 @@
+{
+  "name": "minimalism-workflow",
+  "version": "0.1.0",
+  "description": "Minimal git workflow commands for committing, PRs, release notes, and tagging",
+  "license": "MIT",
+  "keywords": [
+    "pi-package",
+    "git",
+    "workflow",
+    "commit",
+    "pull-request",
+    "release"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  },
+  "files": [
+    "plugin.json",
+    ".claude-plugin",
+    ".codex-plugin",
+    ".agents",
+    "skills",
+    "agents",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "repository": "https://github.com/kodingwarrior/minimalism-workflow"
+}

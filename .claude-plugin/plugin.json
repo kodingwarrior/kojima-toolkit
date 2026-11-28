@@ -1,5 +1,18 @@
 {
   "name": "minimalism-workflow",
   "version": "0.1.0",
-  "description": "Minimal git workflow commands for committing, PRs, release notes, and tagging"
+  "description": "Minimal git workflow commands for committing, PRs, release notes, and tagging",
+  "license": "MIT",
+  "repository": "https://github.com/kodingwarrior/minimalism-workflow",
+  "keywords": [
+    "git",
+    "workflow",
+    "commit",
+    "pull-request",
+    "release"
+  ],
+  "author": {
+    "name": "kodingwarrior",
+    "url": "https://github.com/kodingwarrior"
+  }
 }

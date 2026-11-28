@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "minimalism-workflow",
+  "version": "0.1.0",
+  "description": "Minimal git workflow commands for committing, PRs, release notes, and tagging",
+  "author": {
+    "name": "kodingwarrior",
+    "url": "https://github.com/kodingwarrior"
+  },
+  "repository": "https://github.com/kodingwarrior/minimalism-workflow",
+  "license": "MIT",
+  "keywords": [
+    "git",
+    "workflow",
+    "commit",
+    "pull-request",
+    "release"
+  ]
+}
