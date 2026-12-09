@@ -46,7 +46,7 @@ pi install git:github.com/kodingwarrior/kojima-toolkit   # Pi
 
 ## cartographer
 
-One skill, `plan`: save, find and load plans as notes in your [zk](https://github.com/zk-org/zk) notebook, and review them in vim beside the agent. The notebook stays yours: the skill does not change its configuration or templates and does not create directories; plans are ordinary notes told apart by tags.
+One skill, `zk-plan`: save, find and load plans as notes in your [zk](https://github.com/zk-org/zk) notebook, and review them in vim beside the agent. The notebook stays yours: the skill does not change its configuration or templates and does not create directories; plans are ordinary notes told apart by tags.
 
 1. The agent opens the plan in vim in a pane beside it (Rex, tmux or herdr).
 2. You mark it up with inline review marks (`{>>comment<<}`, `{--delete--}`, `{++add++}`, `{~~old~>new~~}`, highlighted in vim). Every `:w` is sent to the agent; `:Approve`, `:RequestChanges` or `:Dismiss` sends a decision; `:q` closes (without a decision, the agent hears that too).

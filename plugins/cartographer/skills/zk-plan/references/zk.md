@@ -2,19 +2,22 @@
 
 Plans live in the user's [zk](https://github.com/zk-org/zk) notebook, next to their other notes.
 The skill uses the notebook as it is: it never edits `.zk/config.toml` or `.zk/templates/`, never
-adds groups, and never creates directories. zk stays the user's general note tool.
+adds groups, and never creates directories. zk stays the user's general note tool. The only
+exception is the `init` command, which creates a notebook when the user asks and there is none.
 
-zk finds the notebook from `--notebook-dir`, then `ZK_NOTEBOOK_DIR`, then `[notebook] dir` in
-`~/.config/zk/config.toml`, then a `.zk/` in the working directory or a parent.
+zk finds the notebook from `--notebook-dir`, then a `.zk/` in the working directory or a parent,
+then `ZK_NOTEBOOK_DIR`, then `[notebook] dir` in `~/.config/zk/config.toml` (zk 0.15: a notebook
+holding the working directory wins over `ZK_NOTEBOOK_DIR`).
 
 ## Check
 
-```sh
-zk list --quiet --no-pager --limit 1 >/dev/null 2>&1 && echo ok
-```
+`scripts/zk-plan.sh env` (and every command that needs a notebook) fails with a message when
+there is none. Do not create one unasked: suggest the skill's `init` command, or setting
+`ZK_NOTEBOOK_DIR` (or `[notebook] dir`) to an existing notebook.
 
-Exit status 1 means no notebook. Do not create one: tell the user to run `zk init <dir>` and set
-`ZK_NOTEBOOK_DIR` (or `[notebook] dir`).
+The script finds the notebook root from `zk new --dry-run --print-path`, which prints where a new
+note would go on stderr, after any warnings about notes zk cannot parse. It walks up from there
+to the directory holding `.zk/`.
 
 ## What a plan note looks like
 
