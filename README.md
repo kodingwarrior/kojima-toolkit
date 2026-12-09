@@ -83,6 +83,8 @@ One skill, `gh-todo`: your GitHub issues and pull requests across every reposito
 
 `<ref>` is `#12` (current repository), `owner/repo#12` or a GitHub URL.
 
+Todos that belong to no repository go to your **todo repository**: `OCTODESK_TODO_REPO`, else `git config --global octodesk.todo owner/repo`, else `<you>/todo` if it exists (a private repository is a good fit). `add` uses it outside a repository, or anywhere with `--todo`, and `#12` outside a repository refers to it. Its issues are assigned to you, so `list` shows them under "Assigned to me".
+
 **Nothing reaches GitHub without your yes.** Every writing command first runs with `--dry-run`, which changes nothing and prints the target, the change, the full text to be published and the exact gh command. The agent shows it, asks, and runs the same command without `--dry-run` only after you confirm, in a later turn. Text you publish goes through a file (`--body-file`, `--comment-file`), so what you approved is what is sent.
 
 For a second guard, let your agent run the script's reading commands and `--dry-run` without asking, and keep asking for everything else: in Claude Code, `permissions.ask` for `Bash` commands containing `gh-todo.sh` and an `allow` only for `list`, `show` and `--dry-run`; in Codex, its approval policy. The permission prompt then shows the exact command before it runs. Pi has no per-command approval and relies on the skill's rule.

@@ -39,3 +39,8 @@ Never run a writing command without a preview the user has confirmed, even when 
 sounds certain. `start` creates a branch and checks it out in the current repository only.
 
 <ref> is `#12` or `12` (current repository), `owner/repo#12`, or a GitHub URL.
+
+Todos that belong to no repository go to the user's todo repository: `OCTODESK_TODO_REPO`, else
+`git config --global octodesk.todo`, else `<login>/todo` when it exists. `add` uses it outside a
+repository, or anywhere with `--todo`; `#12` outside a repository means its issue 12. If the
+script says there is none, pass on its message: do not create a repository yourself.

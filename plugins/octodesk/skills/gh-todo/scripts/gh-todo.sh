@@ -10,8 +10,8 @@ gh-todo: my GitHub issues and pull requests, across repositories
   list [here|<owner>|<owner/repo>] [assigned|review|mine|mentions] [--limit N]
                                open todos (default: every repository, 20 per section)
   show <ref>                   an issue or pull request with its conversation
-  add --title <t> [--body-file <f>] [--repo <owner/repo>] [--label <l>]...
-                               open an issue assigned to me
+  add --title <t> [--body-file <f>] [--repo <owner/repo>|--todo] [--label <l>]...
+                               open an issue assigned to me (--todo: in my todo repository)
   done <ref> [--not-planned] [--comment-file <f>]
                                close it
   assign <ref> [<user>...]     add assignees (default: me)
@@ -21,7 +21,8 @@ gh-todo: my GitHub issues and pull requests, across repositories
   start <ref> [--base <branch>]
                                create a branch for the issue and check it out
 
-<ref>: #12, 12, owner/repo#12, or a GitHub URL. #12 is in the current repository.
+<ref>: #12, 12, owner/repo#12, or a GitHub URL. #12 is in the current repository, or outside
+one in the todo repository: OCTODESK_TODO_REPO, git config --global octodesk.todo, or <me>/todo.
 Writing commands take --dry-run: nothing changes, and the gh command that would run is shown.
 EOF
 }
@@ -38,6 +39,23 @@ current_repo() {
   git remote get-url origin 2>/dev/null | sed -E 's#^(ssh://[^/]+/|git@[^:]+:|https?://[^/]+/)##; s#\.git$##'
 }
 
+# The personal todo repository, for todos that belong to no repository: OCTODESK_TODO_REPO, then
+# `git config --global octodesk.todo`, then <my login>/todo when it exists. Empty when none.
+todo_repo() {
+  local r login
+  r=${OCTODESK_TODO_REPO:-$(git config --global --get octodesk.todo 2>/dev/null)}
+  if [ -z "$r" ] && login=$(gh api user --jq .login 2>/dev/null) &&
+    gh api "repos/$login/todo" --jq .full_name >/dev/null 2>&1; then
+    r=$login/todo
+  fi
+  printf '%s\n' "$r"
+}
+
+no_repo_msg() {
+  printf '%s\n' "not in a GitHub repository, and no personal todo repository: use --repo owner/repo," \
+    "set OCTODESK_TODO_REPO or \`git config --global octodesk.todo owner/repo\`, or create <you>/todo"
+}
+
 # Parse a ref into REPO and NUM.
 parse_ref() {
   local ref=$1
@@ -50,7 +68,8 @@ parse_ref() {
     *) REPO=$(current_repo); NUM=$ref ;;
   esac
   case $NUM in '' | *[!0-9]*) die "not an issue or pull request: $ref" ;; esac
-  [ -n "$REPO" ] || die "$ref: not in a GitHub repository; use owner/repo#N"
+  [ -n "$REPO" ] || REPO=$(todo_repo)      # outside a repository, #N is in the todo repository
+  [ -n "$REPO" ] || die "$ref: $(no_repo_msg)"
 }
 
 # Look the ref up: KIND (issue|pr), STATE, TITLE. Fails when it does not exist.
@@ -177,13 +196,13 @@ run_or_preview() { # target, change, [body label, body file]
 }
 
 cmd_add() {
-  local title='' body='' repo labels=()
-  repo=$(current_repo)
+  local title='' body='' repo='' todo='' labels=()
   while [ $# -gt 0 ]; do
     case $1 in
       --title) title=${2:-}; shift ;;
       --body-file) body=${2:-}; shift ;;
       --repo) repo=${2:-}; shift ;;
+      --todo) todo=1 ;;
       --label) labels+=(--label "${2:-}"); shift ;;
       --dry-run) DRY=1 ;;
       *) die "add: unknown argument $1" ;;
@@ -191,9 +210,14 @@ cmd_add() {
     shift
   done
   [ -n "$title" ] || die "add needs --title"
-  [ -n "$repo" ] || die "add: not in a GitHub repository; use --repo owner/repo"
   [ -z "$body" ] || [ -f "$body" ] || die "no such file: $body"
   need_gh
+  # --repo, else --todo: the todo repository, else this repository, else the todo repository.
+  if [ -z "$repo" ]; then
+    [ -n "$todo" ] || repo=$(current_repo)
+    [ -n "$repo" ] || repo=$(todo_repo)
+    [ -n "$repo" ] || die "add: $(no_repo_msg)"
+  fi
   CMD=(gh issue create -R "$repo" --title "$title" --assignee @me)
   if [ -n "$body" ]; then CMD+=(--body-file "$body"); else CMD+=(--body ''); fi
   [ ${#labels[@]} -gt 0 ] && CMD+=("${labels[@]}")
