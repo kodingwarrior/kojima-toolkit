@@ -25,6 +25,13 @@ agents, CI), say so and stop: do not fall back to another place.
    ```
 
    `<repo>` below is its last part.
+3. The notebook root, `$root` below (a dry run prints the path it would use on stderr). Stop if
+   it has no `.zk/`; never create directories elsewhere:
+
+   ```sh
+   root=${ZK_NOTEBOOK_DIR:-$(dirname "$(zk new --dry-run --print-path --title probe 2>&1 >/dev/null | head -n 1)")}
+   test -d "$root/.zk" || echo "not a zk notebook: $root" >&2
+   ```
 
 ## Save
 
@@ -39,23 +46,34 @@ agents, CI), say so and stop: do not fall back to another place.
 2. Write the plan to a temporary file, then:
 
    ```sh
-   # notebook root; a dry run prints the path it would use on stderr
-   root=${ZK_NOTEBOOK_DIR:-$(dirname "$(zk new --dry-run --print-path --title probe 2>&1 >/dev/null | head -n 1)")}
-   test -d "$root/.zk" || { echo "not a zk notebook: $root" >&2; exit 1; }
    mkdir -p "$root/plans/<repo>"
    zk new "plans/<repo>" -W "$root" --title "<title>" --extra project=<owner>/<repo> \
      --interactive --print-path < <temp-file>
    ```
 
-3. Read the printed file and check that it contains the plan. Report its path.
+3. Read the printed file and check that it contains the plan. Report its path and its id, the
+   four characters before `.md` (`login-plan-qgwe.md` → `qgwe`): the user can ask for the plan by
+   that id later.
 
 Link related notes with `[[path]]` (without `.md`) when they help.
 
 ## Find and load
 
-- List: the `zk list` above, or without the project tag for every project; `--match "<words>"`
-  searches titles and bodies.
-- Load: read the file. Summarize it unless the user asked for the full text.
+Look a plan up by what the user gives you:
+
+| The user gives | Command |
+|---|---|
+| Nothing (this project) | the `zk list` above |
+| Words | `zk list plans --match "<word>" [--match "<word>" …] --match-strategy re` |
+| An id (`qgwe`) | `ls "$root"/plans/*/*-<id>.md` |
+| "the latest" | add `--sort modified- --limit 1` |
+| A related note | `--link-to <path>` (plans linking to it), `--linked-by <path>` |
+
+Always search words with `--match-strategy re`: the default full-text search splits on spaces
+only, so `세션` does not find `세션을` (Korean particles). Each `--match` must match (AND). Drop
+the project tag to search every project. Add `{{filename-stem}}` to `--format` to show ids.
+
+Load: read the file. Summarize it unless the user asked for the full text.
 
 ## Status and delete
 

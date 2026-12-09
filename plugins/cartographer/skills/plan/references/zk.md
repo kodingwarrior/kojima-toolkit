@@ -48,5 +48,8 @@ tags: [plan, status/draft, project/{{extra.project}}]
   frontmatter.
 - `zk list` cannot filter on frontmatter values, only on tags. Status and project are therefore
   tags: `status/draft`, `status/active`, `status/done`, `project/<owner>/<repo>`.
+- `--match` uses SQLite full-text search by default, which splits words on spaces and
+  punctuation: `세션` does not find `세션을`. `--match-strategy re` (regular expression) and
+  `exact` find substrings. zk has no lookup by note id; the id is the end of the filename.
 - zk re-indexes before each command, so notes edited in vim show up at once.
 - Links between notes are `[[path]]` when the notebook's `link-format` is `wiki`.
