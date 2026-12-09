@@ -1,0 +1,34 @@
+{
+  "name": "octodesk",
+  "version": "0.2.0",
+  "description": "Your GitHub issues, pull requests and review requests across repositories, handled with gh after a dry-run preview",
+  "author": {
+    "name": "kodingwarrior",
+    "url": "https://github.com/kodingwarrior"
+  },
+  "repository": "https://github.com/kodingwarrior/kojima-toolkit",
+  "license": "MIT",
+  "keywords": [
+    "github",
+    "gh",
+    "todo",
+    "issues",
+    "pull-requests"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Octodesk",
+    "shortDescription": "Your GitHub todos across repositories",
+    "longDescription": "List the issues and pull requests assigned to you, review requests (including your teams), your open pull requests and mentions across every repository with gh, and open, close, assign, label or start work on them. Every change is previewed with --dry-run and confirmed by you before it reaches GitHub.",
+    "developerName": "kodingwarrior",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "What is on my plate on GitHub?",
+      "Show my review requests"
+    ]
+  }
+}

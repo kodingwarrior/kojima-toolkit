@@ -16,6 +16,7 @@ plugins/
 |---|---|
 | [`porter`](#porter) | Git workflow: commits, pull requests, issues, release notes and tags |
 | [`cartographer`](#cartographer) | Plans in a zk notebook, reviewed in vim with inline marks |
+| [`octodesk`](#octodesk) | Your GitHub todos across repositories, handled with gh after a dry-run preview |
 
 ## Install
 
@@ -23,12 +24,14 @@ plugins/
 /plugin marketplace add kodingwarrior/kojima-toolkit   # Claude Code
 /plugin install porter@kojima-toolkit
 /plugin install cartographer@kojima-toolkit
+/plugin install octodesk@kojima-toolkit
 # Claude Code 2.1.275 or later, in one step:
 /plugin install porter --marketplace kodingwarrior/kojima-toolkit
 
 codex plugin marketplace add kodingwarrior/kojima-toolkit   # Codex
 codex plugin add porter@kojima-toolkit
 codex plugin add cartographer@kojima-toolkit
+codex plugin add octodesk@kojima-toolkit
 
 pi install git:github.com/kodingwarrior/kojima-toolkit   # Pi
 ```
@@ -66,6 +69,25 @@ cartographer borrows ideas, not code, from these projects; it is not compatible 
 - [CriticMarkup](https://github.com/CriticMarkup/CriticMarkup-toolkit): the look of the review marks. cartographer reads only five of them, its own way, and implements no CriticMarkup processor.
 
 It uses [zk](https://github.com/zk-org/zk) for the notebook, and the command-line tools of Rex, tmux and [herdr](https://herdr.dev) to open panes and type into them.
+
+## octodesk
+
+One skill, `gh-todo`: your GitHub issues and pull requests across every repository, read live with [gh](https://cli.github.com). Nothing is stored locally.
+
+| Command | What it does |
+|---|---|
+| `list [here\|<owner>\|<owner/repo>] [assigned\|review\|mine\|mentions]` | Open todos in four sections: assigned to me, review requested (me or my teams), my pull requests, mentioning me. Each item appears once; the current repository's items come first |
+| `show <ref>` | An issue or pull request with its state, checks and conversation |
+| `add`, `done`, `assign`, `unassign`, `label`, `milestone` | Open an issue assigned to you, close, change assignees, labels or milestone |
+| `start <ref>` | Create a branch linked to the issue (`gh issue develop`) and check it out |
+
+`<ref>` is `#12` (current repository), `owner/repo#12` or a GitHub URL.
+
+**Nothing reaches GitHub without your yes.** Every writing command first runs with `--dry-run`, which changes nothing and prints the target, the change, the full text to be published and the exact gh command. The agent shows it, asks, and runs the same command without `--dry-run` only after you confirm, in a later turn. Text you publish goes through a file (`--body-file`, `--comment-file`), so what you approved is what is sent.
+
+For a second guard, let your agent run the script's reading commands and `--dry-run` without asking, and keep asking for everything else: in Claude Code, `permissions.ask` for `Bash` commands containing `gh-todo.sh` and an `allow` only for `list`, `show` and `--dry-run`; in Codex, its approval policy. The permission prompt then shows the exact command before it runs. Pi has no per-command approval and relies on the skill's rule.
+
+Needs `gh`, logged in (`gh auth login`; `GH_HOST` for GitHub Enterprise). `list` runs four searches at once; GitHub allows 30 searches a minute, and each section shows at most 20 items unless you pass `--limit N` (it says when it cut the list).
 
 ## Develop
 

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- New plugin `octodesk`: the `gh-todo` skill lists your GitHub todos across repositories with gh (assigned to you, review requests including your teams, your pull requests, mentions), shows one, and opens, closes, assigns, labels, sets milestones or starts a branch. Every change is previewed with `--dry-run` and confirmed by you before it runs.
 - `cartographer`: the `plan` skill is now `zk-plan`, so it no longer collides with plan modes and other plan skills. Invoke it as `/zk-plan` (`cartographer:zk-plan` in Claude Code). Notes keep the `plan` tag; existing plans and the ledger work as before.
 - `cartographer`: `zk-plan` takes subcommands (`help`, `list [all]`, `find`, `show`, `save`, `review`, `status`, `delete`, `history`), with a fixed help text and a table for `list`. It no longer hangs when there is no zk notebook.
 - `cartographer`: `zk-plan init [<dir>]` creates a notebook when there is none, at the repository root or else `~/notes`, after the user agrees. The notebook root is now found the way zk finds it: a notebook holding the working directory wins over `ZK_NOTEBOOK_DIR`.

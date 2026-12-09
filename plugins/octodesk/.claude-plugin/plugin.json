@@ -1,0 +1,18 @@
+{
+  "name": "octodesk",
+  "version": "0.2.0",
+  "description": "Your GitHub issues, pull requests and review requests across repositories, handled with gh after a dry-run preview",
+  "license": "MIT",
+  "repository": "https://github.com/kodingwarrior/kojima-toolkit",
+  "keywords": [
+    "github",
+    "gh",
+    "todo",
+    "issues",
+    "pull-requests"
+  ],
+  "author": {
+    "name": "kodingwarrior",
+    "url": "https://github.com/kodingwarrior"
+  }
+}
