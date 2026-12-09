@@ -1,0 +1,31 @@
+{
+  "name": "cartographer",
+  "version": "0.1.0",
+  "description": "Keep plans in a zk notebook and review them in vim with CriticMarkup, with the result typed back to the agent",
+  "license": "MIT",
+  "keywords": [
+    "pi-package",
+    "plan",
+    "zk",
+    "vim",
+    "review",
+    "criticmarkup"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  },
+  "files": [
+    "plugin.json",
+    ".claude-plugin",
+    ".cursor-plugin",
+    ".codex-plugin",
+    "skills"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kodingwarrior/kojima-toolkit",
+    "directory": "plugins/cartographer"
+  }
+}

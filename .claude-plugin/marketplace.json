@@ -1,14 +1,20 @@
 {
   "name": "kojima-toolkit",
-  "description": "Minimal git workflow commands for committing, PRs, release notes, and tagging",
+  "description": "kodingwarrior's plugin marketplace for AI coding agents",
   "owner": {
     "name": "kodingwarrior"
   },
   "plugins": [
     {
-      "name": "shipit",
-      "source": "./",
-      "description": "Minimal git workflow commands for committing, PRs, release notes, and tagging",
+      "name": "porter",
+      "source": "./plugins/porter",
+      "description": "Git workflow: commits, pull requests, issues, release notes and tags",
+      "version": "0.2.0"
+    },
+    {
+      "name": "cartographer",
+      "source": "./plugins/cartographer",
+      "description": "Keep plans in a zk notebook and review them in vim with CriticMarkup, with the result typed back to the agent",
       "version": "0.1.0"
     }
   ]

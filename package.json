@@ -1,31 +1,16 @@
 {
-  "name": "shipit",
-  "version": "0.1.0",
-  "description": "Minimal git workflow commands for committing, PRs, release notes, and tagging",
+  "name": "kojima-toolkit",
+  "version": "0.2.0",
+  "description": "kodingwarrior's plugin marketplace for AI coding agents",
   "license": "MIT",
+  "private": true,
   "keywords": [
-    "pi-package",
-    "git",
-    "workflow",
-    "commit",
-    "pull-request",
-    "release"
+    "pi-package"
   ],
   "pi": {
     "skills": [
-      "./skills"
+      "./plugins/*/skills"
     ]
   },
-  "files": [
-    "plugin.json",
-    ".claude-plugin",
-    ".cursor-plugin",
-    ".codex-plugin",
-    ".agents",
-    "skills",
-    "agents",
-    "README.md",
-    "CHANGELOG.md"
-  ],
   "repository": "https://github.com/kodingwarrior/kojima-toolkit"
 }

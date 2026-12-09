@@ -1,0 +1,21 @@
+{
+  "name": "kojima-toolkit",
+  "owner": {
+    "name": "kodingwarrior"
+  },
+  "metadata": {
+    "description": "kodingwarrior's plugin marketplace for AI coding agents"
+  },
+  "plugins": [
+    {
+      "name": "porter",
+      "source": "./plugins/porter",
+      "description": "Git workflow: commits, pull requests, issues, release notes and tags"
+    },
+    {
+      "name": "cartographer",
+      "source": "./plugins/cartographer",
+      "description": "Keep plans in a zk notebook and review them in vim with CriticMarkup, with the result typed back to the agent"
+    }
+  ]
+}

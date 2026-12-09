@@ -1,0 +1,19 @@
+{
+  "name": "porter",
+  "displayName": "Porter",
+  "version": "0.2.0",
+  "description": "Git workflow: commits, pull requests, issues, release notes and tags",
+  "author": {
+    "name": "kodingwarrior",
+    "url": "https://github.com/kodingwarrior"
+  },
+  "repository": "https://github.com/kodingwarrior/kojima-toolkit",
+  "license": "MIT",
+  "keywords": [
+    "git",
+    "workflow",
+    "commit",
+    "pull-request",
+    "release"
+  ]
+}

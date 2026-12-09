@@ -1,7 +1,7 @@
 {
-  "name": "shipit",
-  "version": "0.1.0",
-  "description": "Minimal git workflow commands for committing, PRs, release notes, and tagging",
+  "name": "porter",
+  "version": "0.2.0",
+  "description": "Git workflow: commits, pull requests, issues, release notes and tags",
   "author": {
     "name": "kodingwarrior",
     "url": "https://github.com/kodingwarrior"
@@ -17,9 +17,9 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Shipit",
-    "shortDescription": "Minimal git workflow commands for committing, PRs, release notes, and tagging",
-    "longDescription": "A lightweight plugin providing streamlined git workflow automation: auto-generated commit messages, GitHub PR creation, release note generation from git history, release tagging, and GitHub issue filing.",
+    "displayName": "Porter",
+    "shortDescription": "Git workflow: commits, pull requests, issues, release notes and tags",
+    "longDescription": "Git workflow automation: commit with generated messages, open GitHub pull requests and issues, write release notes and store notes, and tag releases.",
     "developerName": "kodingwarrior",
     "category": "Productivity",
     "capabilities": [
@@ -28,7 +28,7 @@
     "defaultPrompt": [
       "/commit",
       "/ghpr",
-      "/release-note"
+      "/gh-release-note"
     ],
     "brandColor": "#3B82F6"
   }

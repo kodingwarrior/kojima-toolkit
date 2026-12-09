@@ -1,15 +1,15 @@
 {
-  "name": "shipit",
+  "name": "cartographer",
   "version": "0.1.0",
-  "description": "Minimal git workflow commands for committing, PRs, release notes, and tagging",
+  "description": "Keep plans in a zk notebook and review them in vim with CriticMarkup, with the result typed back to the agent",
   "license": "MIT",
   "repository": "https://github.com/kodingwarrior/kojima-toolkit",
   "keywords": [
-    "git",
-    "workflow",
-    "commit",
-    "pull-request",
-    "release"
+    "plan",
+    "zk",
+    "vim",
+    "review",
+    "criticmarkup"
   ],
   "author": {
     "name": "kodingwarrior",

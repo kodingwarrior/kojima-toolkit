@@ -1,0 +1,34 @@
+{
+  "name": "cartographer",
+  "version": "0.1.0",
+  "description": "Keep plans in a zk notebook and review them in vim with CriticMarkup, with the result typed back to the agent",
+  "author": {
+    "name": "kodingwarrior",
+    "url": "https://github.com/kodingwarrior"
+  },
+  "repository": "https://github.com/kodingwarrior/kojima-toolkit",
+  "license": "MIT",
+  "keywords": [
+    "plan",
+    "zk",
+    "vim",
+    "review",
+    "criticmarkup"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Cartographer",
+    "shortDescription": "Plans in a zk notebook, reviewed in vim",
+    "longDescription": "Save, find and load plans as notes in the user's zk notebook, and hand a plan to the user for review in vim beside the agent. The user marks it up with CriticMarkup and decides with :Approve or :RequestChanges; vim types the result back into the agent's pane through Rex, tmux or herdr.",
+    "developerName": "kodingwarrior",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Save this plan",
+      "Review the plan for this project"
+    ]
+  }
+}

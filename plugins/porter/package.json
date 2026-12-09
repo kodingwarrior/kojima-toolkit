@@ -1,0 +1,32 @@
+{
+  "name": "porter",
+  "version": "0.2.0",
+  "description": "Git workflow: commits, pull requests, issues, release notes and tags",
+  "license": "MIT",
+  "keywords": [
+    "pi-package",
+    "git",
+    "workflow",
+    "commit",
+    "pull-request",
+    "release"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  },
+  "files": [
+    "plugin.json",
+    ".claude-plugin",
+    ".cursor-plugin",
+    ".codex-plugin",
+    "skills",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kodingwarrior/kojima-toolkit",
+    "directory": "plugins/porter"
+  }
+}

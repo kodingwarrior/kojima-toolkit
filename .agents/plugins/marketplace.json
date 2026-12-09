@@ -1,11 +1,26 @@
 {
   "name": "kojima-toolkit",
+  "interface": {
+    "displayName": "Kojima Toolkit"
+  },
   "plugins": [
     {
-      "name": "shipit",
+      "name": "porter",
       "source": {
         "source": "local",
-        "path": "./"
+        "path": "./plugins/porter"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "cartographer",
+      "source": {
+        "source": "local",
+        "path": "./plugins/cartographer"
       },
       "policy": {
         "installation": "AVAILABLE",
