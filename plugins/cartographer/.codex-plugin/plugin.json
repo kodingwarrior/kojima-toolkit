@@ -1,7 +1,7 @@
 {
   "name": "cartographer",
   "version": "0.1.0",
-  "description": "Keep plans in a zk notebook and review them in vim with CriticMarkup, with the result typed back to the agent",
+  "description": "Keep plans in a zk notebook and review them in vim with inline marks, with the result typed back to the agent",
   "author": {
     "name": "kodingwarrior",
     "url": "https://github.com/kodingwarrior"
@@ -12,14 +12,13 @@
     "plan",
     "zk",
     "vim",
-    "review",
-    "criticmarkup"
+    "review"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Cartographer",
     "shortDescription": "Plans in a zk notebook, reviewed in vim",
-    "longDescription": "Save, find and load plans as notes in the user's zk notebook, and hand a plan to the user for review in vim beside the agent. The user marks it up with CriticMarkup and decides with :Approve or :RequestChanges; vim types the result back into the agent's pane through Rex, tmux or herdr.",
+    "longDescription": "Save, find and load plans as notes in the user's zk notebook, and hand a plan to the user for review in vim beside the agent. The user marks it up with inline review marks and decides with :Approve or :RequestChanges; vim types the result back into the agent's pane through Rex, tmux or herdr.",
     "developerName": "kodingwarrior",
     "category": "Productivity",
     "capabilities": [

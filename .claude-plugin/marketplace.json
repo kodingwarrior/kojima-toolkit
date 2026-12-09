@@ -14,7 +14,7 @@
     {
       "name": "cartographer",
       "source": "./plugins/cartographer",
-      "description": "Keep plans in a zk notebook and review them in vim with CriticMarkup, with the result typed back to the agent",
+      "description": "Keep plans in a zk notebook and review them in vim with inline marks, with the result typed back to the agent",
       "version": "0.1.0"
     }
   ]

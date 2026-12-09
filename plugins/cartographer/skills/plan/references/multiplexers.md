@@ -22,7 +22,8 @@ own process sees last; when unsure, ask the user which one to use.
 ## Open a review
 
 `CARTOGRAPHER_NOTIFY` is a command; vim appends one quoted argument, the message, and runs it.
-Make it type the message into **this** pane (the agent's) and press Enter. `REVIEW_VIM` is
+Make it type the message into **this** pane (the agent's) and press Enter. Pass `XDG_DATA_HOME`
+too: a new pane does not inherit your environment, and vim must write to the same ledger as you. `REVIEW_VIM` is
 `<skill-dir>/review.vim`, `NOTE` the absolute path of the plan note. Use `vim`, not `$EDITOR`: the
 script also runs in `nvim`, but a large nvim configuration can stall in a freshly opened pane
 before it reads any command. Use `nvim` only when the user asks for it.
@@ -31,14 +32,15 @@ before it reads any command. Use `nvim` only when the user asks for it.
 
 ```sh
 rex split -s "$REX_SESSION" -b "$REX_BLOCK" --split=right --ratio 50 --label review -- \
-  env "CARTOGRAPHER_NOTIFY=sh -c 'rex send -s $REX_SESSION -b $REX_BLOCK \"\$0\" && rex send-key -s $REX_SESSION -b $REX_BLOCK enter'" \
+  env "XDG_DATA_HOME=${XDG_DATA_HOME:-$HOME/.local/share}" \
+  "CARTOGRAPHER_NOTIFY=sh -c 'rex send -s $REX_SESSION -b $REX_BLOCK \"\$0\" && rex send-key -s $REX_SESSION -b $REX_BLOCK enter'" \
   vim -S "$REVIEW_VIM" "$NOTE"
 ```
 
 ### tmux
 
 ```sh
-tmux split-window -h -t "$TMUX_PANE" \
+tmux split-window -h -t "$TMUX_PANE" -e "XDG_DATA_HOME=${XDG_DATA_HOME:-$HOME/.local/share}" \
   -e "CARTOGRAPHER_NOTIFY=sh -c 'tmux send-keys -t $TMUX_PANE -l \"\$0\" && tmux send-keys -t $TMUX_PANE Enter'" \
   -- vim -S "$REVIEW_VIM" "$NOTE"
 ```
@@ -50,7 +52,7 @@ pane id (`.result.pane.pane_id`). `herdr pane run` then types one line into that
 
 ```sh
 new=$(herdr pane split "$HERDR_PANE_ID" --direction right | sed -n 's/.*"pane_id":"\([^"]*\)".*/\1/p')
-herdr pane run "$new" " exec env CARTOGRAPHER_NOTIFY='herdr pane run $HERDR_PANE_ID' vim -S '$REVIEW_VIM' '$NOTE'"
+herdr pane run "$new" " exec env XDG_DATA_HOME='${XDG_DATA_HOME:-$HOME/.local/share}' CARTOGRAPHER_NOTIFY='herdr pane run $HERDR_PANE_ID' vim -S '$REVIEW_VIM' '$NOTE'"
 ```
 
 ### No multiplexer
@@ -69,4 +71,6 @@ The user then tells the agent when the review is done.
 - Never type into the agent's own pane except through `CARTOGRAPHER_NOTIFY`, and never put note
   content in the message: vim sends one fixed line naming the decision and the file.
 - If the agent's pane shows a dialog (a permission prompt) when vim sends, the line goes into the
-  dialog. The decision is still in the note's frontmatter, so the agent can read it later.
+  dialog. If the user was typing in the agent's pane, the line is appended to their text and sent
+  with it. Either way the decision is in the note's frontmatter and the ledger.
+- The herdr form quotes paths with `'`: it breaks on paths that contain `'`.

@@ -1,15 +1,14 @@
 {
   "name": "cartographer",
   "version": "0.1.0",
-  "description": "Keep plans in a zk notebook and review them in vim with CriticMarkup, with the result typed back to the agent",
+  "description": "Keep plans in a zk notebook and review them in vim with inline marks, with the result typed back to the agent",
   "license": "MIT",
   "keywords": [
     "pi-package",
     "plan",
     "zk",
     "vim",
-    "review",
-    "criticmarkup"
+    "review"
   ],
   "pi": {
     "skills": [
@@ -21,7 +20,8 @@
     ".claude-plugin",
     ".cursor-plugin",
     ".codex-plugin",
-    "skills"
+    "skills",
+    "hooks"
   ],
   "repository": {
     "type": "git",

@@ -15,7 +15,7 @@ plugins/
 | Plugin | What it does |
 |---|---|
 | [`porter`](#porter) | Git workflow: commits, pull requests, issues, release notes and tags |
-| [`cartographer`](#cartographer) | Plans in a zk notebook, reviewed in vim with CriticMarkup |
+| [`cartographer`](#cartographer) | Plans in a zk notebook, reviewed in vim with inline marks |
 
 ## Install
 
@@ -46,13 +46,26 @@ pi install git:github.com/kodingwarrior/kojima-toolkit   # Pi
 
 ## cartographer
 
-One skill, `plan`: save, find and load plans as notes in your [zk](https://github.com/zk-org/zk) notebook (`plans/<repo>/`), and review them in vim beside the agent.
+One skill, `plan`: save, find and load plans as notes in your [zk](https://github.com/zk-org/zk) notebook, and review them in vim beside the agent. The notebook stays yours: the skill does not change its configuration or templates and does not create directories; plans are ordinary notes told apart by tags.
 
 1. The agent opens the plan in vim in a pane beside it (Rex, tmux or herdr).
-2. You mark it up with [CriticMarkup](https://github.com/CriticMarkup/CriticMarkup-toolkit) (`{>>comment<<}`, `{--delete--}`, `{++add++}`, `{~~old~>new~~}`) and finish with `:Approve`, `:RequestChanges` or `:Dismiss`.
-3. vim writes the decision into the note's frontmatter and types one line into the agent's pane; the agent reads the note and revises the plan.
+2. You mark it up with inline review marks (`{>>comment<<}`, `{--delete--}`, `{++add++}`, `{~~old~>new~~}`, highlighted in vim). Every `:w` is sent to the agent; `:Approve`, `:RequestChanges` or `:Dismiss` sends a decision; `:q` closes (without a decision, the agent hears that too).
+3. vim types one line into the agent's pane for each of these. On `:RequestChanges` the agent revises the note, and vim shows the revision in the same window for another round.
 
-Needs `zk`, and `vim` (8 or later; `review.vim` also runs in `nvim`, but reviews open in `vim` unless you ask). Without a terminal multiplexer the agent gives you the vim command and you tell it when you are done. Status and project are tags (`status/draft|active|done`, `project/<owner>/<repo>`), so `zk list plans --tag …` finds them from the shell too.
+Needs `zk`, and `vim` (8 or later; `review.vim` also runs in `nvim`, but reviews open in `vim` unless you ask). Without a terminal multiplexer the agent gives you the vim command and you tell it when you are done. Status and project are tags (`status/draft|active|done`, `project/<owner>/<repo>`), so `zk list --tag plan …` finds them from the shell too.
+
+Every change to a plan (saved, revised, review requested or decided, status, deleted) is appended to a ledger, `${XDG_DATA_HOME:-~/.local/share}/cartographer/ledger.jsonl`, outside the notebook; vim writes the review decisions itself. The agent reads the project's recent entries when it uses the skill, and a `SessionStart` hook puts them in the context of every new session in Claude Code (verified). Codex reads the same `hooks/hooks.json` by its documentation (trust it in `/hooks`); this has not been tried.
+
+### Inspired by
+
+cartographer borrows ideas, not code, from these projects; it is not compatible with them and not affiliated with them.
+
+- [plannotator](https://github.com/backnotprop/plannotator): the plan review loop, where the user annotates a plan and the decision goes back to the agent. cartographer does it in vim instead of a browser.
+- [plannotator-tui](https://github.com/plannotator/plannotator-tui): sending a review to the agent's pane in a terminal multiplexer.
+- [Beads](https://github.com/gastownhall/beads) and [Backlog.md](https://github.com/MrLesk/Backlog.md): telling the agent what changed at the start of a session.
+- [CriticMarkup](https://github.com/CriticMarkup/CriticMarkup-toolkit): the look of the review marks. cartographer reads only five of them, its own way, and implements no CriticMarkup processor.
+
+It uses [zk](https://github.com/zk-org/zk) for the notebook, and the command-line tools of Rex, tmux and [herdr](https://herdr.dev) to open panes and type into them.
 
 ## Develop
 

@@ -1,15 +1,14 @@
 {
   "name": "cartographer",
   "version": "0.1.0",
-  "description": "Keep plans in a zk notebook and review them in vim with CriticMarkup, with the result typed back to the agent",
+  "description": "Keep plans in a zk notebook and review them in vim with inline marks, with the result typed back to the agent",
   "license": "MIT",
   "repository": "https://github.com/kodingwarrior/kojima-toolkit",
   "keywords": [
     "plan",
     "zk",
     "vim",
-    "review",
-    "criticmarkup"
+    "review"
   ],
   "author": {
     "name": "kodingwarrior",

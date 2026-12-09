@@ -5,7 +5,7 @@
 - Renamed the plugin `shipit` to `porter`. Reinstall it as `porter@kojima-toolkit`.
 - The repository is now a marketplace only: each plugin lives under `plugins/<name>/` with its own manifests, and `porter` is the first.
 - Added a Cursor marketplace (`.cursor-plugin/marketplace.json`). The root `package.json` is the Pi package and loads the skills of every plugin (`plugins/*/skills`).
-- New plugin `cartographer` (0.1.0): the `plan` skill keeps plans in a zk notebook and hands them to the user for review in vim with CriticMarkup; vim types the decision back into the agent's pane (Rex, tmux, herdr).
+- New plugin `cartographer` (0.1.0): the `plan` skill keeps plans in a zk notebook and hands them to the user for review in vim with inline review marks (inspired by CriticMarkup); vim types the decision back into the agent's pane (Rex, tmux, herdr). Plans are ordinary notes told apart by tags; the notebook's configuration and templates are left alone. Every change is appended to a ledger in `~/.local/share/cartographer/`, shown to the agent at session start in Claude Code and Codex.
 - `porter` no longer has `save-plan`, `load-plan`, `list-plans` and `cleanup-plans`: plans moved to `cartographer`. Plans in `~/.planvault` are not migrated.
 - Codex `defaultPrompt` now points at `/gh-release-note` (was `/release-note`, which does not exist).
 

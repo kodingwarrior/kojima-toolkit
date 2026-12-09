@@ -1,37 +1,75 @@
 ---
 name: plan
-description: 'Save, find, load and review plans and specs in the user''s zk notebook, and hand a plan to the user for review in vim with CriticMarkup. Use when the user wants to save or persist a plan, recall or list saved plans, mark a plan done or delete it, ask for a review of a plan, or says the review is done ("review done", "리뷰 끝", "반영해줘"), or when a line starting with "cartographer: review" arrives.'
+description: 'Save, find, load and review plans and specs in the user''s zk notebook, and hand a plan to the user for review in vim with inline review marks. Use when the user wants to save or persist a plan, recall or list saved plans, mark a plan done or delete it, ask for a review of a plan, or says the review is done ("review done", "리뷰 끝", "반영해줘"), or when a line starting with "cartographer: review" arrives.'
 ---
 
 # Plan
 
-Plans are Markdown notes in the user's [zk](https://github.com/zk-org/zk) notebook, under
-`plans/<repo>/`. The user reads and edits them in vim; you save, find and revise them with `zk`.
-Review happens in vim beside you: the user marks the plan up with CriticMarkup, and vim types one
+Plans are Markdown notes in the user's [zk](https://github.com/zk-org/zk) notebook, told apart
+from other notes by their tags (`plan`, `project/<owner>/<repo>`), not by a directory. The user
+reads and edits them in vim; you save, find and revise them with `zk`.
+Review happens in vim beside you: the user marks the plan up with inline review marks, and vim types one
 line back into your pane when they decide.
 
 Needs `zk`, and `vim` (8 or later) for reviews. If `zk` is missing or there is no notebook (cloud
 agents, CI), say so and stop: do not fall back to another place.
 
+The notebook is the user's own: never change its `.zk/config.toml` or `.zk/templates/`, and do not
+create directories in it. The note template is passed with each command (`<skill-dir>/template.md`);
+file names and the default directory follow the user's notebook configuration.
+
 ## Before anything
 
-1. Check the notebook and the `plans` group: [references/zk.md](references/zk.md). Set the group
-   up once, after the user agrees.
+1. Check the notebook: [references/zk.md](references/zk.md).
 2. The project is the git remote, as `owner/repo`; outside git or without a remote, the
    directory name:
 
    ```sh
-   git remote get-url origin 2>/dev/null | sed -E 's#^(git@[^:]+:|https?://[^/]+/)##; s#\.git$##'
+   git remote get-url origin 2>/dev/null | sed -E 's#^(ssh://[^/]+/|git@[^:]+:|https?://[^/]+/)##; s#\.git$##'
    ```
-
-   `<repo>` below is its last part.
-3. The notebook root, `$root` below (a dry run prints the path it would use on stderr). Stop if
-   it has no `.zk/`; never create directories elsewhere:
+3. The notebook root, `$root` below. A dry run prints, on stderr, where a new note would go,
+   which may be a subdirectory; walk up to the directory holding `.zk/`. Stop if there is none:
 
    ```sh
    root=${ZK_NOTEBOOK_DIR:-$(dirname "$(zk new --dry-run --print-path --title probe 2>&1 >/dev/null | head -n 1)")}
-   test -d "$root/.zk" || echo "not a zk notebook: $root" >&2
+   while [ ! -d "$root/.zk" ] && [ "$root" != / ] && [ -n "$root" ]; do root=$(dirname "$root"); done
+   test -d "$root/.zk" || echo "not a zk notebook" >&2
    ```
+4. Read what happened to this project's plans: the last entries of the ledger (below). Mention a
+   review the user decided since, or a plan another session changed, before going on.
+
+   ```sh
+   ledger=${XDG_DATA_HOME:-$HOME/.local/share}/cartographer/ledger.jsonl
+   grep -F '"<owner>/<repo>"' "$ledger" 2>/dev/null | grep -v '"op": *"edit"' | tail -n 10
+   ```
+
+   Lines written by vim on `:w` (`edit`) carry a diff; read them only for the plan at hand.
+
+## Ledger
+
+Every change to a plan appends one JSON line to `$ledger`, outside the notebook. vim writes its
+own lines (`by: vim`, with a diff); you write the rest, right after the change. Fill every value,
+quoted, from the table only: no free text, so the line stays valid JSON.
+
+```sh
+op=<op> detail=<detail> id=<id> path=<absolute-path> project=<owner>/<repo>
+ts=$(date +%Y-%m-%dT%H:%M:%S%z)
+mkdir -p "${ledger%/*}"
+printf '{"ts":"%s","op":"%s","detail":"%s","id":"%s","path":"%s","project":"%s","by":"agent"}\n' \
+  "$ts" "$op" "$detail" "$id" "$path" "$project" >> "$ledger"
+```
+
+| `op` | Written by | When | `detail` |
+|---|---|---|---|
+| `save` | you | a new plan | `""` |
+| `revise` | you | you changed a plan's content | `""` |
+| `request-review` | you | you opened a review | `""` |
+| `status` | you | you changed the status tag | `draft`, `active`, `done` |
+| `delete` | you | you removed a plan | `""` |
+| `edit` | vim | the user saved (`:w`) | `saved` |
+| `review` | vim | the user decided, or closed vim without deciding | `approved`, `changes`, `dismissed`, `closed` |
+
+Never rewrite or trim the ledger. Asked for a plan's history, `grep -F '"<id>"' "$ledger"`.
 
 ## Save
 
@@ -39,23 +77,25 @@ agents, CI), say so and stop: do not fall back to another place.
    of adding another:
 
    ```sh
-   zk list plans --tag "plan, project/<owner>/<repo>, NOT status/done" --sort modified- \
+   zk list --tag "plan, project/<owner>/<repo>, NOT status/done" --sort modified- \
      --quiet --no-pager --format '{{path}}	{{title}}	{{join tags ","}}'
    ```
 
 2. Write the plan to a temporary file, then:
 
    ```sh
-   mkdir -p "$root/plans/<repo>"
-   zk new "plans/<repo>" -W "$root" --title "<title>" --extra project=<owner>/<repo> \
-     --interactive --print-path < <temp-file>
+   zk new [<dir>] -W "$root" --template "<skill-dir>/template.md" --title "<title>" \
+     --extra project=<owner>/<repo> --interactive --print-path < <temp-file>
    ```
 
-3. Read the printed file and check that it contains the plan. Report its path and its id, the
-   four characters before `.md` (`login-plan-qgwe.md` → `qgwe`): the user can ask for the plan by
-   that id later.
+   Without `<dir>` the note goes where the user's notebook puts new notes. Give `<dir>` (relative to
+   `$root`, existing) only when the user names one.
+3. Read the printed file and check that it contains the plan; `zk new` never overwrites, so a
+   name clash would leave the old note and drop yours. Report its path and its id, the file name
+   without `.md`: the user can ask for the plan by that id later. Log `save`.
 
-Link related notes with `[[path]]` (without `.md`) when they help.
+Link related notes when they help, in the notebook's link format (`[[path]]` for `wiki`, else
+`[title](path)`; see `link-format` in `.zk/config.toml`).
 
 ## Find and load
 
@@ -64,8 +104,8 @@ Look a plan up by what the user gives you:
 | The user gives | Command |
 |---|---|
 | Nothing (this project) | the `zk list` above |
-| Words | `zk list plans --match "<word>" [--match "<word>" …] --match-strategy re` |
-| An id (`qgwe`) | `ls "$root"/plans/*/*-<id>.md` |
+| Words | `zk list --tag plan --match "<word>" [--match "<word>" …] --match-strategy re --quiet --no-pager --format '{{path}}	{{title}}'` |
+| An id (`qgwe`) | `zk list --tag plan --quiet --no-pager --format '{{filename-stem}} {{abs-path}}' \| grep '^<id> '` |
 | "the latest" | add `--sort modified- --limit 1` |
 | A related note | `--link-to <path>` (plans linking to it), `--linked-by <path>` |
 
@@ -78,29 +118,41 @@ Load: read the file. Summarize it unless the user asked for the full text.
 ## Status and delete
 
 Status is a tag in the frontmatter: `status/draft` → `status/active` (approved, being worked on)
-→ `status/done`. Edit the `tags:` line in place. Delete a note only after the user confirms,
-with `rm`.
+→ `status/done`. Edit the `tags:` line in place and log `status`. Delete a note only after the user confirms,
+with `rm`, and log `delete`; never delete a plan whose review is open (`review: pending`). Log
+`revise` whenever you change a plan's content.
 
 ## Review
 
-1. Set `review: pending` in the frontmatter (add the line after `title:` if absent).
+1. If the ledger shows a `request-review` for this plan with no `review` after it, a vim may
+   still have it open: ask the user instead of opening a second one (vim would stop at its
+   swap-file prompt, which you cannot see). Otherwise set `review: pending` in the frontmatter (add
+   the line after `title:` if absent) and log `request-review`.
 2. Open the note beside you in vim with `<skill-dir>/review.vim`, set up so vim types its result
    into your pane: [references/multiplexers.md](references/multiplexers.md).
-3. Tell the user the review is open and how to finish, then end your turn:
-   - Mark up the plan with CriticMarkup (below).
-   - `:Approve`, `:RequestChanges` or `:Dismiss` saves, sends the result and closes vim.
+3. Tell the user the review is open and how it works, then end your turn:
+   - Mark up the plan with review marks (below); vim highlights them.
+   - Every `:w` sends you the change; `:Approve`, `:RequestChanges` or `:Dismiss` sends a
+     decision. vim stays open after a decision, and shows your revisions as you write them.
+   - `:q` closes the review.
 
-When a line `cartographer: review <decision> for <path>` arrives, or the user says the review is
-done, read the note again; its `review:` field is the decision.
+vim types `cartographer: review <event> for <path>` into your pane, and logs every event with
+its diff to the ledger (`grep -F '"<id>"' "$ledger" | tail -n 1` for the latest). If a line went
+elsewhere, arrives mixed with text the user was typing, or the user says the review is done, the
+ledger and the note are what count.
 
-| `review:` | What to do |
+| `<event>` | What to do |
 |---|---|
-| `changes` | Apply the marks: keep additions, drop deletions, take the new side of substitutions. Answer every comment by revising the plan, or by asking the user when the comment is a question for them. Remove all marks, set `review: pending` and offer another review. |
-| `approved` | Remove any marks the user left (approved with notes: act on them), delete the `review:` line, set the tag to `status/active`. |
+| `saved` | The user saved while reviewing. Read the diff; do not edit the note (they may have unsaved changes, and vim would ask them to choose). Answer in one line, or only when their marks ask you something. |
+| `changes` | Revise the note in place: keep additions, drop deletions, take the new side of substitutions, and answer every comment by changing the plan (or ask the user when a comment is a question for them). Remove all marks, set `review: pending`, log `revise`. vim reloads the note; tell the user it is ready for another round in the same window. |
+| `approved` | Remove any marks left (approved with notes: act on them) and delete the `review:` line; log `revise`. Set the tag to `status/active`; log `status`. |
 | `dismissed` | Leave the plan as it is; ask what the user wants. |
-| `pending` | The user has not decided (vim was closed with `:q`, or the line went elsewhere). Ask. |
+| `closed` | vim was closed without a decision; the note keeps `review: pending`. Ask. |
 
-### CriticMarkup
+### Review marks
+
+The marks borrow the look of [CriticMarkup](https://github.com/CriticMarkup/CriticMarkup-toolkit);
+only these five are used, read as described here.
 
 | Mark | Meaning |
 |---|---|
