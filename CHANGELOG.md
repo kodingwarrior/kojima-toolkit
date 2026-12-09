@@ -6,6 +6,7 @@
 - `cartographer`: `zk-plan` takes subcommands (`help`, `list [all]`, `find`, `show`, `save`, `review`, `status`, `delete`, `history`), with a fixed help text and a table for `list`. It no longer hangs when there is no zk notebook.
 - `cartographer`: `zk-plan init [<dir>]` creates a notebook when there is none, at the repository root or else `~/notes`, after the user agrees. The notebook root is now found the way zk finds it: a notebook holding the working directory wins over `ZK_NOTEBOOK_DIR`.
 - `cartographer`: the mechanical part of `zk-plan` (finding the notebook, `list`, `find`, `show`, `history`, `init`, ledger lines) moved into `scripts/zk-plan.sh`. The agent runs it and shows its output instead of assembling zk commands, so answers come faster and always look the same. `SKILL.md` is half as long.
+- `cartographer`: a plan title containing `: ` or quotes no longer breaks the note's frontmatter (the template quotes the title).
 
 ## [0.2.0]
 
