@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- `octodesk`: `gh-todo inbox` lists the open issues that wait on you, every one: assigned to you, and with no assignee in your todo repository and in your own repositories. `inbox` and `list` print tab-separated rows with `# agent:` lines that tell the agent to render tables, and say whether each section is complete.
+
 ## [0.3.0]
 
 - New plugin `octodesk`: the `gh-todo` skill lists your GitHub todos across repositories with gh (assigned to you, review requests including your teams, your pull requests, mentions), shows one, and opens, closes, assigns, labels, sets milestones or starts a branch. Every change is previewed with `--dry-run` and confirmed by you before it runs. Todos that belong to no repository go to a personal todo repository (`OCTODESK_TODO_REPO`, `git config --global octodesk.todo`, or `<you>/todo`).

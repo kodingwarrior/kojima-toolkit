@@ -76,12 +76,15 @@ One skill, `gh-todo`: your GitHub issues and pull requests across every reposito
 
 | Command | What it does |
 |---|---|
-| `list [here\|<owner>\|<owner/repo>] [assigned\|review\|mine\|mentions]` | Open todos in four sections: assigned to me, review requested (me or my teams), my pull requests, mentioning me. Each item appears once; the current repository's items come first |
+| `inbox [here\|<owner>\|<owner/repo>]` | The open issues that wait on you, every one (no limit): assigned to you, and with no assignee in your todo repository and in your own repositories. Pull requests are left to `list` |
+| `list [here\|<owner>\|<owner/repo>] [assigned\|review\|mine\|mentions]` | Every open item in four sections: assigned to me, review requested (me or my teams), my pull requests, mentioning me; 20 per section unless `--limit N`. Each item appears once; the current repository's items come first |
 | `show <ref>` | An issue or pull request with its state, checks and conversation |
 | `add`, `done`, `assign`, `unassign`, `label`, `milestone` | Open an issue assigned to you, close, change assignees, labels or milestone |
 | `start <ref>` | Create a branch linked to the issue (`gh issue develop`) and check it out |
 
 `<ref>` is `#12` (current repository), `owner/repo#12` or a GitHub URL.
+
+`inbox` and `list` print tab-separated rows under `#` lines: `# section:` names each section with its count and whether it is complete, `# note:` says what was left out, and `# agent:` tells the coding agent to show each section as a Markdown table. Run from a shell, the rows read as they are.
 
 Todos that belong to no repository go to your **todo repository**: `OCTODESK_TODO_REPO`, else `git config --global octodesk.todo owner/repo`, else `<you>/todo` if it exists (a private repository is a good fit). `add` uses it outside a repository, or anywhere with `--todo`, and `#12` outside a repository refers to it. Its issues are assigned to you, so `list` shows them under "Assigned to me".
 

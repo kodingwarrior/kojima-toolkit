@@ -16,13 +16,19 @@ first word as the command and the rest as its arguments. With nothing to go on, 
 
 | Command | What you do |
 |---|---|
-| `help`, `list …`, an unknown command | Run `gh-todo.sh <command> <args>` and show its output as is, in a code block. Add nothing. |
+| `inbox …`, `list …` | Run `gh-todo.sh <command> <args>` and follow its `# agent:` lines: they say how to show the rows (a Markdown table per section). Show the rows only, as told; add nothing. |
+| `help`, an unknown command | Run it and show its output as is, in a code block. |
 | `show <ref>` | Run it, then summarize: what it is, where it stands, what is asked of the user. Show it whole when asked. |
 | `add`, `done`, `assign`, `unassign`, `label`, `milestone`, `start` | Confirm first (below). |
 
-`list` covers every repository by default; `here`, an owner or `owner/repo` narrows it, and a
-section name (`assigned`, `review`, `mine`, `mentions`) shows one section. Review requests
-include requests to the user's teams.
+`inbox` is the open issues that wait on the user, every one: assigned to them, and with no
+assignee in their todo repository and in their own repositories. Use it for "what should I look
+at" or "what is on my plate". Pull requests are not in `inbox`: `list review` and `list mine` show
+them. `list` is every open item by section (assigned, review requests, their pull requests,
+mentions), 20 per section unless `--limit N`.
+
+Both cover every repository by default; `here`, an owner or `owner/repo` narrows them, and `list`
+takes a section name (`assigned`, `review`, `mine`, `mentions`).
 
 ## Confirm before anything changes on GitHub
 

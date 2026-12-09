@@ -7,8 +7,11 @@ usage() {
   cat <<'EOF'
 gh-todo: my GitHub issues and pull requests, across repositories
 
+  inbox [here|<owner>|<owner/repo>]
+                               open issues that wait on me, every one: assigned to me, and with
+                               no assignee in my todo repository and my own repositories
   list [here|<owner>|<owner/repo>] [assigned|review|mine|mentions] [--limit N]
-                               open todos (default: every repository, 20 per section)
+                               every open todo (default: every repository, 20 per section)
   show <ref>                   an issue or pull request with its conversation
   add --title <t> [--body-file <f>] [--repo <owner/repo>|--todo] [--label <l>]...
                                open an issue assigned to me (--todo: in my todo repository)
@@ -82,10 +85,58 @@ $out
 EOF
 }
 
-# --- list --------------------------------------------------------------------------------
+# --- listings ------------------------------------------------------------------------------
+# Listings print tab-separated rows under `#` comment lines. The `# agent:` lines tell the coding
+# agent how to show them; a person can read the rows as they are.
+
+TAB=$'\t'
+
+# Header for a listing: what the rows are and how to render them.
+agent_hint() {
+  echo "# agent: Show each section below as a Markdown table, in this order, keeping every row and"
+  echo "# agent: its order. Columns: Ref (as a link to url), Kind, Why, Updated, Title; leave out"
+  echo "# agent: the url column itself. Mark rows whose repo is the current repository with *."
+  echo "# agent: Put each section's count line under its heading; repeat the notes at the end as is."
+  echo "# agent: Add nothing else."
+}
+
+# One section: key, title, rows file (section ref kind why updated title url), and the total
+# when known ("more" when the list was cut at a limit).
+print_section() {
+  local key=$1 title=$2 rows=$3 total=${4:-} n
+  n=$(grep -c "^$key$TAB" "$rows" 2>/dev/null || true)
+  if [ "$total" = more ]; then
+    printf '# section: %s | %s | first %s, more exist (incomplete)\n' "$key" "$title" "$n"
+  elif [ -n "$total" ] && [ "$total" -gt "$n" ]; then
+    printf '# section: %s | %s | %s of %s (incomplete)\n' "$key" "$title" "$n" "$total"
+  else
+    printf '# section: %s | %s | %s (complete)\n' "$key" "$title" "$n"
+  fi
+  [ "$n" -gt 0 ] || { echo "# (none)"; return; }
+  printf 'ref\tkind\twhy\tupdated\ttitle\turl\n'
+  # Current repository first, then most recently updated.
+  grep "^$key$TAB" "$rows" | awk -F '\t' -v OFS='\t' -v cur="$CUR" '
+    { split($2, a, "#"); print (a[1] == cur ? 0 : 1), $5, $0 }' |
+    sort -t "$TAB" -k1,1n -k2,2r | cut -f 4- | awk -F '\t' -v OFS='\t' -v cur="$CUR" '
+    { split($1, a, "#"); if (a[1] == cur) $1 = "*" $1; print }'
+}
+
+# Run a GitHub search through GraphQL, every page (search stops at 1000 results).
+# Prints "#total N" first, then the --jq output for each node.
+gql_search() { # query, node fields, jq for one node (.)
+  gh api graphql --paginate -f q="$1" -f query='
+    query($q: String!, $endCursor: String) {
+      search(query: $q, type: ISSUE, first: 100, after: $endCursor) {
+        issueCount pageInfo { hasNextPage endCursor }
+        nodes { '"$2"' }
+      }
+    }' --jq '"#total \(.data.search.issueCount)", (.data.search.nodes[] | select(.url) | '"$3"')'
+}
+
+# --- list: every open todo, by section -----------------------------------------------------
 
 cmd_list() {
-  local scope=() only='' limit=20 a cur
+  local scope=() only='' limit=20 cur
   while [ $# -gt 0 ]; do
     case $1 in
       --limit) limit=${2:?--limit needs a number}; shift ;;
@@ -99,53 +150,88 @@ cmd_list() {
     shift
   done
   need_gh
-  cur=$(current_repo)
+  CUR=$(current_repo)
   local common=(--state open --archived=false --sort updated --limit "$limit")
   local fields=repository,number,title,isPullRequest,updatedAt,url
-  local jq='.[] | [.url, .repository.nameWithOwner, .number, (if .isPullRequest then "pr" else "issue" end), .updatedAt[:10], .title] | @tsv'
   local dir; dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
-  run_section() { # section, gh search args...; writes $dir/<n>.<section>
-    local name=$1 out n; shift
+  run_section() { # section, why, gh search args...; writes $dir/rows.<section>
+    local name=$1 why=$2 out; shift 2
     [ -n "$only" ] && [ "$only" != "$name" ] && return
-    if ! out=$(gh search "$@" "${scope[@]}" "${common[@]}" --json "$fields" --jq "$jq" 2>&1); then
+    if ! out=$(gh search "$@" "${scope[@]}" "${common[@]}" --json "$fields" \
+      --jq '.[] | ["'"$name"'", "\(.repository.nameWithOwner)#\(.number)", (if .isPullRequest then "pr" else "issue" end), "'"$why"'", .updatedAt[:10], .title, .url] | @tsv' 2>&1); then
       printf '%s\n' "$out" >"$dir/error.$name"; return
     fi
-    out=$(printf '%s\n' "$out" | sed '/^$/d')
-    [ -n "$out" ] && printf '%s\n' "$out" | sed "s/^/$name	/" >"$dir/rows.$name"
-    n=$(printf '%s' "$out" | grep -c '^' || true)
-    [ "$n" -ge "$limit" ] && printf 'truncated\t%s\n' "$name" >"$dir/trunc.$name"
+    printf '%s\n' "$out" | sed '/^$/d' >"$dir/rows.$name"
   }
   # Four searches at once (the search API allows 30 a minute).
-  run_section assigned issues --assignee @me --include-prs &
-  run_section review prs --review-requested @me &
-  run_section mine prs --author @me &
-  run_section mentions issues --mentions @me --include-prs &
+  run_section assigned "assigned to you" issues --assignee @me --include-prs &
+  run_section review "review requested" prs --review-requested @me &
+  run_section mine "your pull request" prs --author @me &
+  run_section mentions "mentions you" issues --mentions @me --include-prs &
   wait
   if ls "$dir"/error.* >/dev/null 2>&1; then die "search failed: $(cat "$dir"/error.* | head -n 3)"; fi
-  local tmp=$dir/all
-  for a in assigned review mine mentions; do cat "$dir/rows.$a" "$dir/trunc.$a" 2>/dev/null; done >"$tmp"
-  awk -F '\t' -v cur="$cur" -v only="$only" -v limit="$limit" '
-    $1 == "truncated" { trunc[$2] = 1; next }
-    { if (seen[$2]++) next          # one section per item, in the order searched
-      ref = $3 "#" $4; if (length(ref) > w) w = length(ref)
-      row = $1 SUBSEP (++n[$1]); r[row] = ref; k[row] = $5; d[row] = $6; t[row] = $7; c[row] = ($3 == cur) }
-    END {
-      split("assigned review mine mentions", order, " ")
-      name["assigned"] = "Assigned to me"; name["review"] = "Review requested (me or my teams)"
-      name["mine"] = "My pull requests"; name["mentions"] = "Mentioning me"
-      total = 0
-      for (o = 1; o <= 4; o++) {
-        s = order[o]; if (only != "" && s != only) continue
-        printf "%s (%d%s)\n", name[s], n[s] + 0, (trunc[s] ? ", first " limit : "")
-        for (pass = 1; pass >= 0; pass--)       # the current repository first
-          for (i = 1; i <= n[s]; i++) { row = s SUBSEP i; if (c[row] != pass) continue
-            printf "  %s %-" w "s  %-5s  %s  %s\n", (pass ? "*" : " "), r[row], k[row], d[row], t[row] }
-        if (!n[s]) print "  -"
-        print ""; total += n[s]
-      }
-      if (cur != "") printf "* %s (current repository)\n", cur
-      if (total) print "Next: show <ref>, done <ref>, start <ref>"
-    }' "$tmp"
+  # One section per item, in this order.
+  local s rows=$dir/rows
+  for s in assigned review mine mentions; do cat "$dir/rows.$s" 2>/dev/null; done |
+    awk -F '\t' '!seen[$2]++' >"$rows"
+  agent_hint
+  echo "# note: Open items, at most $limit per section (--limit N for more); each item in one section."
+  [ -n "$CUR" ] && echo "# note: * marks the current repository, $CUR."
+  for s in assigned review mine mentions; do
+    [ -n "$only" ] && [ "$only" != "$s" ] && continue
+    case $s in
+      assigned) t="Assigned to me" ;; review) t="Review requested (me or my teams)" ;;
+      mine) t="My pull requests" ;; mentions) t="Mentioning me" ;;
+    esac
+    # Cut at the limit: count what the search returned, before items moved to an earlier section.
+    n=$(grep -c . "$dir/rows.$s" 2>/dev/null || true)
+    echo
+    if [ "$n" -ge "$limit" ]; then print_section "$s" "$t" "$rows" more; else print_section "$s" "$t" "$rows"; fi
+  done
+}
+
+# --- inbox: issues that wait on me -------------------------------------------------------------
+
+cmd_inbox() {
+  local qscope='' cur
+  while [ $# -gt 0 ]; do
+    case $1 in
+      all) qscope='' ;;
+      here) cur=$(current_repo); [ -n "$cur" ] || die "here: not in a GitHub repository"; qscope=" repo:$cur" ;;
+      */*) qscope=" repo:$1" ;;
+      -*) die "inbox: unknown option $1" ;;
+      *) qscope=" user:$1" ;;
+    esac
+    shift
+  done
+  need_gh
+  CUR=$(current_repo)
+  local me todo; me=$(gh api user --jq .login) || die "cannot read the logged-in user"
+  todo=$(todo_repo)
+  local dir; dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
+  local base="is:open is:issue archived:false sort:updated-desc$qscope"
+  local fields='... on Issue { url number title updatedAt repository { nameWithOwner } }'
+  issue_rows() { # section, why: jq for one issue
+    printf '["%s", "\\(.repository.nameWithOwner)#\\(.number)", "issue", "%s", .updatedAt[:10], .title, .url] | @tsv' "$1" "$2"
+  }
+  # Every page of each search, at once.
+  gql_search "$base assignee:@me" "$fields" "$(issue_rows assigned "assigned to you")" >"$dir/assigned" 2>"$dir/err" &
+  [ -n "$todo" ] && gql_search "$base repo:$todo no:assignee" "$fields" "$(issue_rows todo "in your todo repository, no assignee")" >"$dir/todo" 2>>"$dir/err" &
+  gql_search "$base user:$me no:assignee" "$fields" "$(issue_rows unassigned "your repository, no assignee")" >"$dir/unassigned" 2>>"$dir/err" &
+  wait
+  [ -s "$dir/err" ] && die "search failed: $(head -n 3 "$dir/err")"
+
+  local rows=$dir/rows
+  cat "$dir/assigned" "$dir/todo" "$dir/unassigned" 2>/dev/null | grep -v '^#' | awk -F '\t' '!seen[$2]++' >"$rows"
+  agent_hint
+  echo "# note: Open issues that wait on you, every one (no limit): assigned to you, and issues with no"
+  echo "# note: assignee in your todo repository${todo:+ ($todo)} and in your own repositories ($me/*)."
+  echo "# note: Pull requests are not listed here: see list review and list mine."
+  [ -n "$CUR" ] && echo "# note: * marks the current repository, $CUR."
+  total() { sed -n 's/^#total //p' "$dir/$1" 2>/dev/null | head -n 1; }
+  echo; print_section assigned "Assigned to me" "$rows" "$(total assigned)"
+  if [ -n "$todo" ]; then echo; print_section todo "Todo repository, no assignee" "$rows"; fi
+  echo; print_section unassigned "My repositories, no assignee" "$rows"
 }
 
 # --- show --------------------------------------------------------------------------------
@@ -312,6 +398,7 @@ cmd=${1:-help}; [ $# -gt 0 ] && shift
 case $cmd in
   help | -h | --help) usage ;;
   list) cmd_list "$@" ;;
+  inbox) cmd_inbox "$@" ;;
   show) cmd_show "$@" ;;
   add) cmd_add "$@" ;;
   done) cmd_done "$@" ;;
