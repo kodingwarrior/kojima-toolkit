@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.1]
 
 - `octodesk`: `gh-todo inbox` lists the open issues that wait on you, every one: assigned to you, and with no assignee in your todo repository and in your own repositories. `inbox` and `list` print tab-separated rows with `# agent:` lines that tell the agent to render tables, and say whether each section is complete.
 

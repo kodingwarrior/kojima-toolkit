@@ -1,7 +1,7 @@
 {
   "name": "cartographer",
   "displayName": "Cartographer",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Keep plans in a zk notebook and review them in vim with inline marks, with the result typed back to the agent",
   "author": {
     "name": "kodingwarrior",
