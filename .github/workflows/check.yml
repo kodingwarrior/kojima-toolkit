@@ -1,0 +1,14 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: One version across every manifest and marketplace entry
+        run: sh scripts/version.sh check

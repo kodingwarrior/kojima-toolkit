@@ -79,4 +79,4 @@ plugsmith reload plugins/porter          # after edits: copy again where a clien
 plugsmith uninstall plugins/porter --yes # put back what install replaced
 ```
 
-To add a plugin, create `plugins/<name>/` with its manifests, then add an entry to each of the three marketplace files. Pi needs no change: the root `package.json` loads `plugins/*/skills`, so every plugin's skills load in Pi (turn some off with `pi config`). Keep the version the same in the plugin's manifests and the marketplace entries.
+The whole repository has one version: `scripts/version.sh check` verifies it (CI runs it on every push and pull request) and `scripts/version.sh set X.Y.Z` changes it everywhere. Adding a plugin, versioning and releasing are described in [CONTRIBUTING.md](CONTRIBUTING.md); `AGENTS.md` and `CLAUDE.md` link to it for coding agents. Pi loads every plugin's skills through the root `package.json` (`plugins/*/skills`); turn some off with `pi config`.
