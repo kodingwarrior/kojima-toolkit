@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.0]
 
 - New plugin `octodesk`: the `gh-todo` skill lists your GitHub todos across repositories with gh (assigned to you, review requests including your teams, your pull requests, mentions), shows one, and opens, closes, assigns, labels, sets milestones or starts a branch. Every change is previewed with `--dry-run` and confirmed by you before it runs. Todos that belong to no repository go to a personal todo repository (`OCTODESK_TODO_REPO`, `git config --global octodesk.todo`, or `<you>/todo`).
 - `cartographer`: the `plan` skill is now `zk-plan`, so it no longer collides with plan modes and other plan skills. Invoke it as `/zk-plan` (`cartographer:zk-plan` in Claude Code). Notes keep the `plan` tag; existing plans and the ledger work as before.

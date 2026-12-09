@@ -1,6 +1,6 @@
 {
   "name": "octodesk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Your GitHub issues, pull requests and review requests across repositories, handled with gh after a dry-run preview",
   "license": "MIT",
   "keywords": [

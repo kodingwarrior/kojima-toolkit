@@ -1,6 +1,6 @@
 {
   "name": "porter",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Git workflow: commits, pull requests, issues, release notes and tags",
   "license": "MIT",
   "keywords": [

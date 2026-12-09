@@ -9,19 +9,19 @@
       "name": "porter",
       "source": "./plugins/porter",
       "description": "Git workflow: commits, pull requests, issues, release notes and tags",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "name": "cartographer",
       "source": "./plugins/cartographer",
       "description": "Keep plans in a zk notebook and review them in vim with inline marks, with the result typed back to the agent",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     {
       "name": "octodesk",
       "source": "./plugins/octodesk",
       "description": "Your GitHub issues, pull requests and review requests across repositories, handled with gh after a dry-run preview",
-      "version": "0.2.0"
+      "version": "0.3.0"
     }
   ]
 }
