@@ -18,9 +18,51 @@ The notebook is the user's own: never change its `.zk/config.toml` or `.zk/templ
 create directories in it. The note template is passed with each command (`<skill-dir>/template.md`);
 file names and the default directory follow the user's notebook configuration.
 
+## Commands
+
+The user may invoke the skill with a command word (`/plan list`, `$plan help`, "plan list").
+Take the first word as the command and the rest as its arguments:
+
+| Command | Does | Section |
+|---|---|---|
+| `help` | Print the help below, nothing else | here |
+| `list [all]` | This project's open plans; `all`: every project, done included | List |
+| `find <words>` | Plans containing every word | Find and load |
+| `show <id>` | Summarize a plan; `show <id> full` prints it | Find and load |
+| `save [<title>]` | Save the plan from this conversation | Save |
+| `review [<id>]` | Open a review in vim; without an id, the plan at hand | Review |
+| `status <id> <draft\|active\|done>` | Change the status tag | Status and delete |
+| `delete <id>` | Remove a plan, after the user confirms | Status and delete |
+| `history <id>` | The plan's ledger lines, as a short timeline | Ledger |
+
+No command: act on what the user asked; with nothing to go on, run `list`. An unknown command:
+say so in one line, then print the help.
+
+`help` needs no notebook and runs nothing: print this, in the user's language, and end the turn.
+
+```text
+plan: plans in your zk notebook, reviewed in vim
+
+  list [all]                   open plans of this project (all: every project)
+  find <words>                 plans containing every word
+  show <id> [full]             a plan, summarized or in full
+  save [<title>]               save the plan from this conversation
+  review [<id>]                open a review in vim beside the agent
+  status <id> draft|active|done
+  delete <id>
+  history <id>                 what happened to a plan
+
+Review marks: {++add++} {--delete--} {~~old~>new~~} {>>comment<<} {==text==}{>>comment<<}
+In vim: :w sends your edits, :Approve, :RequestChanges, :Dismiss decide, :q closes.
+Notebook: $ZK_NOTEBOOK_DIR, or [notebook] dir in ~/.config/zk/config.toml.
+```
+
+Every other command starts with "Before anything".
+
 ## Before anything
 
-1. Check the notebook: [references/zk.md](references/zk.md).
+1. Check the notebook: [references/zk.md](references/zk.md). If there is none, stop and give
+   the user the fix from that page, with the command they ran so they can repeat it.
 2. The project is the git remote, as `owner/repo`; outside git or without a remote, the
    directory name:
 
@@ -31,8 +73,9 @@ file names and the default directory follow the user's notebook configuration.
    which may be a subdirectory; walk up to the directory holding `.zk/`. Stop if there is none:
 
    ```sh
-   root=${ZK_NOTEBOOK_DIR:-$(dirname "$(zk new --dry-run --print-path --title probe 2>&1 >/dev/null | head -n 1)")}
-   while [ ! -d "$root/.zk" ] && [ "$root" != / ] && [ -n "$root" ]; do root=$(dirname "$root"); done
+   root=${ZK_NOTEBOOK_DIR:-$(zk new --dry-run --print-path --title probe 2>&1 >/dev/null </dev/null | head -n 1)}
+   case $root in /*) ;; *) root= ;; esac   # an error message, not a path
+   while [ -n "$root" ] && [ "$root" != / ] && [ ! -d "$root/.zk" ]; do root=$(dirname "$root"); done
    test -d "$root/.zk" || echo "not a zk notebook" >&2
    ```
 4. Read what happened to this project's plans: the last entries of the ledger (below). Mention a
@@ -71,6 +114,18 @@ printf '{"ts":"%s","op":"%s","detail":"%s","id":"%s","path":"%s","project":"%s",
 
 Never rewrite or trim the ledger. Asked for a plan's history, `grep -F '"<id>"' "$ledger"`.
 
+## List
+
+```sh
+zk list -W "$root" --tag "plan, project/<owner>/<repo>, NOT status/done" --sort modified- \
+  --quiet --no-pager --format '{{filename-stem}}	{{title}}	{{join tags ","}}	{{format-date modified "%Y-%m-%d"}}'
+```
+
+For `list all`, use `--tag plan` alone. Show a table: id, title, status (from the `status/` tag),
+modified, and the project for `list all`. Mark a plan whose review is open (`review: pending`, or
+an open `request-review` in the ledger). No plans: say so for `<owner>/<repo>` and mention
+`list all` and `save`. End with one line on what the user can do next (`show <id>`, `review <id>`).
+
 ## Save
 
 1. Look for plans of this project first; offer to update one that covers the same work instead
@@ -103,7 +158,7 @@ Look a plan up by what the user gives you:
 
 | The user gives | Command |
 |---|---|
-| Nothing (this project) | the `zk list` above |
+| Nothing (this project) | the `zk list` in List |
 | Words | `zk list --tag plan --match "<word>" [--match "<word>" …] --match-strategy re --quiet --no-pager --format '{{path}}	{{title}}'` |
 | An id (`qgwe`) | `zk list --tag plan --quiet --no-pager --format '{{filename-stem}} {{abs-path}}' \| grep '^<id> '` |
 | "the latest" | add `--sort modified- --limit 1` |
